@@ -1,0 +1,227 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:transparent}
+.wrap{max-width:860px;margin:0 auto;padding:0.5rem 0 2rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:0.75rem}
+.sec{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.75rem}
+.ntab{display:flex;gap:4px;margin-bottom:1rem;flex-wrap:wrap}
+.ntab button{padding:5px 14px;font-size:12px;border:0.5px solid var(--color-border-tertiary);border-radius:20px;background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer}
+.ntab button.on{background:var(--color-background-primary);color:var(--color-text-primary);border-color:var(--color-border-secondary);font-weight:500}
+.story{display:none}.story.on{display:block}
+.nb{padding:1rem 1.25rem;border-radius:var(--border-radius-lg);margin-bottom:0.75rem;border:0.5px solid}
+.nb.past{background:#F1EFE8;border-color:#D3D1C7}
+.nb.act{background:#E6F1FB;border-color:#B5D4F4}
+.nb.now-g{background:#E1F5EE;border-color:#9FE1CB}
+.nb.now-a{background:#FAEEDA;border-color:#FAC775}
+.nb.now-r{background:#FCEBEB;border-color:#F7C1C1}
+.nb-moment{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:5px}
+.nb.past .nb-moment{color:#5F5E5A}
+.nb.act .nb-moment{color:#185FA5}
+.nb.now-g .nb-moment{color:#0F6E56}
+.nb.now-a .nb-moment{color:#854F0B}
+.nb.now-r .nb-moment{color:#791F1F}
+.nb-text{font-size:14px;line-height:1.65}
+.nb.past .nb-text{color:#2C2C2A}
+.nb.act .nb-text{color:#042C53}
+.nb.now-g .nb-text{color:#085041}
+.nb.now-a .nb-text{color:#633806}
+.nb.now-r .nb-text{color:#791F1F}
+.nb-judgment{font-size:12px;font-weight:500;margin-top:7px;padding-top:7px;border-top:0.5px solid}
+.nb.past .nb-judgment{border-color:#B4B2A9;color:#444441}
+.nb.act .nb-judgment{border-color:#85B7EB;color:#0C447C}
+.nb.now-g .nb-judgment{border-color:#5DCAA5;color:#0F6E56}
+.nb.now-a .nb-judgment{border-color:#EF9F27;color:#854F0B}
+.nb.now-r .nb-judgment{border-color:#F09595;color:#791F1F}
+.nb-tension{font-size:12px;margin-top:5px}
+.nb.now-g .nb-tension{color:#854F0B}
+.nb.now-a .nb-tension{color:#633806}
+.nb.now-r .nb-tension{color:#791F1F}
+.kpi-strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:0.75rem}
+.kpi-chip{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:6px 12px;font-size:12px;color:var(--color-text-secondary)}
+.kpi-chip strong{font-weight:500}
+.kpi-chip.pos strong{color:#3B6D11}
+.kpi-chip.neg strong{color:#A32D2D}
+.kpi-chip.neu strong{color:#854F0B}
+.suggest{padding:0.85rem 1.1rem;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border-left:3px solid #1D9E75;border-radius:0;margin-bottom:0.75rem}
+.suggest-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.6px;color:#0F6E56;margin-bottom:4px}
+.suggest-text{font-size:13px;color:var(--color-text-primary);line-height:1.4}
+.suggest.r{border-color:#E24B4A}
+.suggest.r .suggest-label{color:#A32D2D}
+.suggest.a{border-color:#EF9F27}
+.suggest.a .suggest-label{color:#854F0B}
+.other-item{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);cursor:pointer;margin-bottom:6px;transition:border-color 0.15s}
+.other-item:hover{border-color:var(--color-border-secondary)}
+.oi-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.oi-dot.r{background:#E24B4A}.oi-dot.a{background:#EF9F27}.oi-dot.g{background:#1D9E75}
+.oi-name{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.oi-ctx{font-size:12px;color:var(--color-text-secondary);line-height:1.35}
+.oi-badge{font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap;margin-left:auto;flex-shrink:0;align-self:flex-start}
+.oi-badge.r{background:#FCEBEB;color:#791F1F}
+.oi-badge.a{background:#FAEEDA;color:#633806}
+.oi-badge.g{background:#EAF3DE;color:#27500A}
+.act-btn{display:flex;gap:8px;flex-wrap:wrap;margin-top:0.25rem}
+.btn-p{padding:7px 16px;background:var(--color-text-primary);color:var(--color-background-primary);border:none;border-radius:var(--border-radius-md);font-size:12px;font-weight:500;cursor:pointer}
+.btn-s{padding:7px 14px;background:transparent;color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:12px;cursor:pointer}
+</style>
+
+<div class="wrap">
+
+<div class="card">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">
+    <div>
+      <div style="font-size:20px;font-weight:500;color:var(--color-text-primary)">Narrativa de gestión</div>
+      <div style="font-size:13px;color:var(--color-text-secondary)">Historia de cada curso · Ciclo 2025</div>
+    </div>
+  </div>
+  <div class="ntab">
+    <button class="on" onclick="showStory(0,this)">3°A — mejora sostenida</button>
+    <button onclick="showStory(1,this)">2°B — sin respuesta aún</button>
+    <button onclick="showStory(2,this)">Matemática — patrón sin resolver</button>
+  </div>
+
+  <!-- STORY 0: MEJORA -->
+  <div class="story on" id="st0">
+    <div class="nb past">
+      <div class="nb-moment">Hace 2 meses — situación inicial</div>
+      <div class="nb-text">El curso 3°A llegaba con 52% de aprobación al inicio del período y 7 alumnos en riesgo combinado. La tendencia venía de dos períodos sin mejora y sin acciones registradas.</div>
+      <div class="nb-judgment">La intervención fue tardía, pero llegó antes del cierre del período.</div>
+    </div>
+    <div class="nb act">
+      <div class="nb-moment">Acciones implementadas</div>
+      <div class="nb-text">Se registraron tres acciones entre febrero y marzo: acompañamiento pedagógico al docente de Matemática, refuerzo en Lengua, y reuniones con familias de 5 alumnos en riesgo.</div>
+      <div class="nb-judgment">Las acciones fueron focalizadas y consistentes entre sí.</div>
+    </div>
+    <div class="nb now-g">
+      <div class="nb-moment">Estado actual</div>
+      <div class="nb-text">La aprobación subió a 68%, las inasistencias bajaron 12 puntos y los alumnos en riesgo se redujeron de 7 a 3. La mejora es sostenida en dos períodos consecutivos.</div>
+      <div class="nb-tension">El curso aún está 5 puntos por debajo del promedio institucional (73%). La mejora es real, pero no es el punto de llegada.</div>
+      <div class="nb-judgment">La mejora coincide con las acciones implementadas. Sostener el ritmo es clave.</div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-chip pos">Aprobación <strong>52% → 68%</strong></div>
+      <div class="kpi-chip pos">Inasistencias <strong>−12 pts</strong></div>
+      <div class="kpi-chip pos">Alumnos en riesgo <strong>7 → 3</strong></div>
+      <div class="kpi-chip neu">Acciones registradas <strong>3</strong></div>
+    </div>
+
+    <div class="suggest">
+      <div class="suggest-label">Sugerencia actual</div>
+      <div class="suggest-text">Mantener las acciones actuales y monitorear asistencia en las próximas 2 semanas. Si se sostiene la mejora, documentar como práctica replicable.</div>
+    </div>
+    <div class="act-btn">
+      <button class="btn-p">Ver evolución completa</button>
+      <button class="btn-s">Registrar nueva acción</button>
+    </div>
+  </div>
+
+  <!-- STORY 1: SIN RESPUESTA -->
+  <div class="story" id="st1">
+    <div class="nb past">
+      <div class="nb-moment">Hace 3 semanas — situación inicial</div>
+      <div class="nb-text">El curso 2°B ingresó al período con 60% de aprobación y señales tempranas de caída: asistencia en baja y carga docente incompleta en dos materias.</div>
+      <div class="nb-judgment">La situación era identificable y actuable desde el inicio del período.</div>
+    </div>
+    <div class="nb act">
+      <div class="nb-moment">Acciones implementadas</div>
+      <div class="nb-text">Se registraron dos acciones: una reunión de equipo docente y un contacto con familias de 6 alumnos. No hubo seguimiento posterior ni ajuste de estrategia.</div>
+      <div class="nb-judgment">Las acciones fueron reactivas y no se sostuvieron en el tiempo.</div>
+    </div>
+    <div class="nb now-r">
+      <div class="nb-moment">Estado actual</div>
+      <div class="nb-text">La aprobación cayó a 41% — una baja de 19 puntos en tres períodos consecutivos. Los alumnos en riesgo aumentaron de 5 a 8 y la asistencia sigue en descenso.</div>
+      <div class="nb-tension">Sin intervención esta semana, el curso puede cerrar el período con repitencias múltiples.</div>
+      <div class="nb-judgment">La respuesta institucional fue insuficiente para revertir la tendencia.</div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-chip neg">Aprobación <strong>60% → 41%</strong></div>
+      <div class="kpi-chip neg">Inasistencias <strong>+8 pts</strong></div>
+      <div class="kpi-chip neg">Alumnos en riesgo <strong>5 → 8</strong></div>
+      <div class="kpi-chip neu">Acciones registradas <strong>2</strong></div>
+    </div>
+
+    <div class="suggest r">
+      <div class="suggest-label">Sugerencia actual</div>
+      <div class="suggest-text">Escalar a intervención coordinada esta semana: reunión de equipo docente + preceptoría + familias de los 8 alumnos críticos. No alcanza con una acción aislada.</div>
+    </div>
+    <div class="act-btn">
+      <button class="btn-p">Ver vista de curso</button>
+      <button class="btn-s">Registrar acción urgente</button>
+    </div>
+  </div>
+
+  <!-- STORY 2: PATRÓN SIN RESOLVER -->
+  <div class="story" id="st2">
+    <div class="nb past">
+      <div class="nb-moment">Dos períodos atrás — detección</div>
+      <div class="nb-text">Matemática comenzó a mostrar rendimiento por debajo del promedio en 3°A y 4°B. En ese momento se atribuyó al perfil de los grupos y no se registró acción docente.</div>
+      <div class="nb-judgment">La señal estuvo disponible desde el primer período. No se actuó.</div>
+    </div>
+    <div class="nb act">
+      <div class="nb-moment">Acciones implementadas</div>
+      <div class="nb-text">Solo se registró una acción en 3°A (acompañamiento pedagógico). En 4°B y 5°A no hay ninguna acción registrada hasta la fecha.</div>
+      <div class="nb-judgment">La respuesta fue parcial: se atendió un curso y se dejaron dos sin intervención.</div>
+    </div>
+    <div class="nb now-a">
+      <div class="nb-moment">Estado actual</div>
+      <div class="nb-text">El patrón se sostiene en los tres cursos con el mismo docente. La aprobación en Matemática está 24 puntos por debajo del promedio institucional. En 3°A hay una mejora leve; en 4°B y 5°A la situación no cambió.</div>
+      <div class="nb-tension">El patrón transversal sugiere que el problema no es de los grupos — es pedagógico o de soporte al docente.</div>
+      <div class="nb-judgment">Sin intervención coordinada, el patrón se va a repetir en el próximo período.</div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-chip neg">Matemática institucional <strong>−24 pts</strong></div>
+      <div class="kpi-chip neg">Cursos afectados <strong>3 de 12</strong></div>
+      <div class="kpi-chip neu">Acciones registradas <strong>1 de 3 cursos</strong></div>
+    </div>
+
+    <div class="suggest a">
+      <div class="suggest-label">Sugerencia actual</div>
+      <div class="suggest-text">Profundizar acompañamiento pedagógico al docente — no como medida disciplinar, sino de soporte. Extender a 4°B y 5°A lo que se hizo en 3°A.</div>
+    </div>
+    <div class="act-btn">
+      <button class="btn-p">Ver insight de Matemática</button>
+      <button class="btn-s">Registrar acción para 4°B y 5°A</button>
+    </div>
+  </div>
+</div>
+
+<!-- OTRAS NARRATIVAS -->
+<div class="card">
+  <div class="sec">Otras narrativas activas</div>
+  <div class="other-item" onclick="showStory(1,document.querySelectorAll('.ntab button')[1]);document.querySelectorAll('.ntab button').forEach((b,i)=>b.classList.toggle('on',i===1))">
+    <div class="oi-dot r"></div>
+    <div style="flex:1">
+      <div class="oi-name">2°B — sin respuesta institucional efectiva</div>
+      <div class="oi-ctx">3 acciones registradas · sin mejora en indicadores · tendencia a la baja por 3 períodos</div>
+    </div>
+    <span class="oi-badge r">Urgente</span>
+  </div>
+  <div class="other-item" onclick="showStory(2,document.querySelectorAll('.ntab button')[2]);document.querySelectorAll('.ntab button').forEach((b,i)=>b.classList.toggle('on',i===2))">
+    <div class="oi-dot a"></div>
+    <div style="flex:1">
+      <div class="oi-name">Matemática — patrón transversal en 3 cursos</div>
+      <div class="oi-ctx">Sin acciones en 2 de los 3 cursos afectados · mismo docente · patrón sostenido</div>
+    </div>
+    <span class="oi-badge a">Sin resolver</span>
+  </div>
+  <div class="other-item">
+    <div class="oi-dot g"></div>
+    <div style="flex:1">
+      <div class="oi-name">3°A — mejora sostenida confirmada</div>
+      <div class="oi-ctx">3 acciones registradas · mejora en los 3 indicadores · en monitoreo activo</div>
+    </div>
+    <span class="oi-badge g">En seguimiento</span>
+  </div>
+</div>
+
+</div>
+
+<script>
+function showStory(i,btn){
+  document.querySelectorAll('.story').forEach((s,idx)=>s.classList.toggle('on',idx===i));
+  document.querySelectorAll('.ntab button').forEach((b,idx)=>b.classList.toggle('on',idx===i));
+}
+</script>

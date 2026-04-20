@@ -1,0 +1,129 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:transparent}
+.wrap{max-width:860px;margin:0 auto;padding:0.5rem 0 2rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:0.75rem}
+.sec{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.75rem}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem}
+@media(max-width:580px){.two-col{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+
+<!-- header -->
+<div class="card">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0">
+    <div>
+      <div style="font-size:20px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px">Evolución — 3°A</div>
+      <div style="font-size:13px;color:var(--color-text-secondary)">Comparación entre períodos · Ciclo 2025</div>
+    </div>
+    <select style="font-size:13px;padding:5px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)">
+      <option>3°A</option>
+      <option>2°B</option>
+      <option>4°B</option>
+    </select>
+  </div>
+</div>
+
+<!-- BLOQUE 1: LECTURA DEL PERÍODO -->
+<div style="background:#E1F5EE;border:0.5px solid #9FE1CB;border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:0.75rem">
+  <div style="font-size:11px;font-weight:500;color:#0F6E56;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Lectura del período</div>
+  <div style="font-size:14px;color:#085041;line-height:1.65">
+    El curso muestra mejora significativa en los tres indicadores clave del período. La aprobación subió 16 puntos, las inasistencias bajaron y hay menos alumnos en riesgo que al inicio. Las acciones registradas coinciden temporalmente con esta mejora, aunque no se puede afirmar causalidad directa.
+  </div>
+  <div style="margin-top:8px;font-size:12px;color:#0F6E56;font-weight:500">3°A es el curso con mayor mejora de aprobación del período entre todos los cursos (+16 pts)</div>
+</div>
+
+<!-- KPIs -->
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:0.75rem">
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.85rem 1rem">
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Aprobación</div>
+    <div style="display:flex;align-items:baseline;gap:6px">
+      <span style="font-size:13px;color:var(--color-text-secondary);text-decoration:line-through">52%</span>
+      <span style="font-size:22px;font-weight:500;color:#3B6D11">68%</span>
+    </div>
+    <div style="font-size:12px;padding:2px 8px;border-radius:10px;display:inline-block;margin-top:4px;background:#EAF3DE;color:#3B6D11">+16 pts</div>
+  </div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.85rem 1rem">
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Inasistencias</div>
+    <div style="display:flex;align-items:baseline;gap:6px">
+      <span style="font-size:13px;color:var(--color-text-secondary);text-decoration:line-through">18%</span>
+      <span style="font-size:22px;font-weight:500;color:#3B6D11">6%</span>
+    </div>
+    <div style="font-size:12px;padding:2px 8px;border-radius:10px;display:inline-block;margin-top:4px;background:#EAF3DE;color:#3B6D11">−12 pts</div>
+  </div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.85rem 1rem">
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Alumnos en riesgo</div>
+    <div style="display:flex;align-items:baseline;gap:6px">
+      <span style="font-size:13px;color:var(--color-text-secondary);text-decoration:line-through">7</span>
+      <span style="font-size:22px;font-weight:500;color:#3B6D11">3</span>
+    </div>
+    <div style="font-size:12px;padding:2px 8px;border-radius:10px;display:inline-block;margin-top:4px;background:#EAF3DE;color:#3B6D11">−4 alumnos</div>
+  </div>
+</div>
+
+<!-- GRÁFICO + INTERPRETACIÓN -->
+<div class="card">
+  <div class="sec">Evolución de aprobación</div>
+  <div style="display:flex;align-items:flex-end;gap:0;margin-bottom:10px">
+    <div style="flex:1;text-align:center">
+      <div style="width:48px;height:52px;margin:0 auto 5px;border-radius:3px 3px 0 0;background:#B4B2A9"></div>
+      <div style="font-size:14px;font-weight:500;color:#5F5E5A">52%</div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">Per. 3/24</div>
+    </div>
+    <div style="padding:0 6px;align-self:center;margin-bottom:20px;color:var(--color-text-secondary);font-size:12px">›</div>
+    <div style="flex:1;text-align:center">
+      <div style="width:48px;height:60px;margin:0 auto 5px;border-radius:3px 3px 0 0;background:#FAC775"></div>
+      <div style="font-size:14px;font-weight:500;color:#854F0B">60%</div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">Per. 1/25</div>
+    </div>
+    <div style="padding:0 6px;align-self:center;margin-bottom:20px;color:var(--color-text-secondary);font-size:12px">›</div>
+    <div style="flex:1;text-align:center">
+      <div style="width:48px;height:68px;margin:0 auto 5px;border-radius:3px 3px 0 0;background:#5DCAA5"></div>
+      <div style="font-size:14px;font-weight:500;color:#0F6E56">68%</div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">Actual</div>
+    </div>
+    <div style="flex:3"></div>
+  </div>
+  <!-- INTERPRETACIÓN DEL GRÁFICO -->
+  <div style="font-size:13px;color:var(--color-text-secondary);padding-top:8px;border-top:0.5px solid var(--color-border-tertiary)">
+    Mejora sostenida en dos períodos consecutivos, con aceleración desde que se registraron las acciones de marzo.
+  </div>
+</div>
+
+<!-- ACCIONES CON MICRO-EVALUACIÓN -->
+<div class="card">
+  <div class="sec">Acciones registradas en el período</div>
+
+  <div style="background:#FAEEDA;border-radius:var(--border-radius-md);padding:7px 12px;font-size:12px;color:#633806;margin-bottom:1rem">
+    Los cambios en los indicadores se observaron en el mismo período en que se registraron estas acciones. No se puede afirmar causalidad directa.
+  </div>
+
+  <div style="border-left:2px solid var(--color-border-tertiary);padding-left:1.25rem">
+
+    <div style="position:relative;padding-bottom:1rem">
+      <div style="position:absolute;left:-1.42rem;top:4px;width:10px;height:10px;border-radius:50%;background:#1D9E75;border:2px solid var(--color-background-primary)"></div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:2px">Marzo 2025 · Dirección</div>
+      <div style="font-size:13px;color:var(--color-text-primary);font-weight:500;margin-bottom:3px">Reuniones con familias de 5 alumnos en riesgo</div>
+      <div style="font-size:12px;color:#0F6E56">Coincide con la reducción de alumnos en riesgo de 7 a 3</div>
+    </div>
+
+    <div style="position:relative;padding-bottom:1rem">
+      <div style="position:absolute;left:-1.42rem;top:4px;width:10px;height:10px;border-radius:50%;background:#1D9E75;border:2px solid var(--color-background-primary)"></div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:2px">Marzo 2025 · Jefe de departamento</div>
+      <div style="font-size:13px;color:var(--color-text-primary);font-weight:500;margin-bottom:3px">Refuerzo en Lengua y Matemática (horas adicionales)</div>
+      <div style="font-size:12px;color:#0F6E56">Coincide con mejora de aprobación en ambas materias (+12 pts y +9 pts respectivamente)</div>
+    </div>
+
+    <div style="position:relative;padding-bottom:0">
+      <div style="position:absolute;left:-1.42rem;top:4px;width:10px;height:10px;border-radius:50%;background:#1D9E75;border:2px solid var(--color-background-primary)"></div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:2px">Febrero 2025 · Dirección</div>
+      <div style="font-size:13px;color:var(--color-text-primary);font-weight:500;margin-bottom:3px">Acompañamiento pedagógico al docente de Matemática</div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">Sin indicador directo asociado — efecto posible a mediano plazo</div>
+    </div>
+
+  </div>
+</div>
+
+</div>
