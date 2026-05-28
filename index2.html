@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GESTED — Demo v2</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f6f2;
+    --bg3: #f1efe8;
+    --text: #1a1a18;
+    --text2: #6b6a65;
+    --text3: #9c9a92;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --radius: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --green: #1D9E75; --green-bg: #E1F5EE; --green-dark: #0F6E56;
+    --red: #E24B4A; --red-bg: #FCEBEB; --red-dark: #791F1F;
+    --amber: #EF9F27; --amber-bg: #FAEEDA; --amber-dark: #633806;
+    --blue: #185FA5; --blue-bg: #E6F1FB; --blue-dark: #0C447C;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a; --bg2: #242422; --bg3: #2c2c2a;
+      --text: #e8e6de; --text2: #9c9a92; --text3: #6b6a65;
+      --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.18);
+    }
+  }
+
+  body { font-family: var(--font); background: var(--bg3); color: var(--text); font-size: 15px; line-height: 1.5; }
+
+  .app { max-width: 940px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+
+  /* CONFIG BAR */
+  .config-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 14px; background: var(--bg2);
+    border: 0.5px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 0.75rem; font-size: 12px; color: var(--text2);
+  }
+  .config-bar input {
+    font-size: 12px; padding: 4px 10px;
+    border: 0.5px solid var(--border2); border-radius: var(--radius);
+    background: var(--bg); color: var(--text); width: 260px;
+    outline: none; font-family: var(--font);
+    transition: border-color 0.15s;
+  }
+  .config-bar input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
+  .config-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .config-hide { margin-left: auto; cursor: pointer; color: var(--text3); font-size: 12px; user-select: none; }
+  .config-hide:hover { color: var(--text); }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0.75rem 1.25rem; background: var(--bg);
+    border: 0.5px solid var(--border); border-radius: var(--radius-lg);
+    margin-bottom: 1rem;
+  }
+  .logo { font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; margin-right: auto; }
+  .logo span { color: var(--green); font-weight: 600; }
+  .inst-name { font-size: 12px; color: var(--text2); }
+  .alert-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 12px; background: var(--red-bg);
+    border: 0.5px solid #F09595; border-radius: 20px;
+    cursor: pointer; transition: background 0.15s; user-select: none;
+  }
+  .alert-btn:hover { background: #F7C1C1; }
+  .alert-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+  .alert-btn-text { font-size: 12px; font-weight: 500; color: var(--red-dark); }
+
+  /* ALERTS OVERLAY */
+  .alerts-overlay {
+    display: none; border: 0.5px solid #F09595;
+    border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 0.75rem;
+  }
+  .alerts-overlay.open { display: block; }
+  .ao-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.6rem 1rem; background: var(--red-bg);
+    border-bottom: 0.5px solid #F09595;
+  }
+  .ao-title { font-size: 13px; font-weight: 500; color: var(--red-dark); }
+  .ao-close { font-size: 13px; color: var(--red); cursor: pointer; padding: 0 4px; }
+  .ao-item {
+    display: flex; gap: 10px; padding: 0.65rem 1rem;
+    border-bottom: 0.5px solid var(--border);
+    align-items: flex-start; background: var(--bg);
+  }
+  .ao-item:last-child { border-bottom: none; }
+  .ao-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .ao-dot.r { background: var(--red); }
+  .ao-dot.a { background: var(--amber); }
+  .ao-text { font-size: 13px; color: var(--text); flex: 1; line-height: 1.4; }
+
+  /* NAV */
+  .nav { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 1rem; padding-bottom: 2px; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav button {
+    white-space: nowrap; padding: 6px 14px; font-size: 13px;
+    border: 0.5px solid var(--border); border-radius: var(--radius);
+    background: var(--bg2); color: var(--text2); cursor: pointer;
+    transition: all 0.15s; font-family: var(--font);
+  }
+  .nav button:hover { background: var(--bg); color: var(--text); }
+  .nav button.active {
+    background: var(--bg); color: var(--text);
+    border-color: var(--border2); font-weight: 500;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 0.75rem;
+  }
+  .sec {
+    font-size: 11px; font-weight: 500; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.75rem;
+  }
+
+  /* BADGES */
+  .badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+  .badge.r { background: var(--red-bg); color: var(--red-dark); }
+  .badge.a { background: var(--amber-bg); color: var(--amber-dark); }
+  .badge.g { background: var(--green-bg); color: var(--green-dark); }
+  .badge.b { background: var(--blue-bg); color: var(--blue-dark); }
+
+  /* KPIs */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 1rem; }
+  .kpi { background: var(--bg2); border-radius: var(--radius); padding: 0.85rem 1rem; }
+  .kpi-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .kpi-main { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+  .kpi-val { font-size: 22px; font-weight: 500; color: var(--text); }
+  .kpi-val.r { color: #A32D2D; } .kpi-val.a { color: #854F0B; } .kpi-val.g { color: #3B6D11; }
+  .delta { font-size: 11px; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+  .delta.up { background: var(--red-bg); color: var(--red-dark); }
+  .delta.dn { background: var(--green-bg); color: var(--green-dark); }
+  .delta.neu { background: var(--bg2); color: var(--text2); border: 0.5px solid var(--border); }
+
+  /* PRIORITY ITEMS */
+  .plist { display: flex; flex-direction: column; gap: 8px; }
+  .pitem {
+    border: 0.5px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; cursor: pointer; transition: border-color 0.15s;
+  }
+  .pitem:hover { border-color: var(--border2); }
+  .pitem.open .pb { display: block; }
+  .pitem.open .chev { transform: rotate(90deg); }
+  .ph { display: flex; align-items: flex-start; gap: 10px; padding: 0.75rem 1rem; background: var(--bg); }
+  .pin {
+    min-width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500; margin-top: 1px; flex-shrink: 0;
+  }
+  .pin.r { background: var(--red-bg); color: var(--red-dark); }
+  .pin.a { background: var(--amber-bg); color: var(--amber-dark); }
+  .pin.g { background: var(--green-bg); color: var(--green-dark); }
+  .pc { flex: 1; min-width: 0; }
+  .pt { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.35; margin-bottom: 3px; }
+  .ps { font-size: 12px; color: var(--text2); line-height: 1.4; }
+  .ps em { color: #854F0B; font-style: normal; font-weight: 500; }
+  .pr { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; margin-left: 8px; }
+  .pimp { font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+  .pimp.r { background: var(--red-bg); color: var(--red-dark); }
+  .pimp.a { background: var(--amber-bg); color: var(--amber-dark); }
+  .pimp.g { background: var(--green-bg); color: var(--green-dark); }
+  .chev { font-size: 12px; color: var(--text2); transition: transform 0.2s; line-height: 1; }
+  .pb {
+    display: none; border-top: 0.5px solid var(--border);
+    padding: 0.75rem 1rem; background: var(--bg2);
+  }
+  .pb-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .pb-lbl { font-size: 11px; color: var(--text2); margin-bottom: 2px; }
+  .pb-val { font-size: 12px; color: var(--text); font-weight: 500; line-height: 1.4; }
+  .pb-mem {
+    font-size: 12px; color: var(--text2); padding: 6px 10px;
+    background: var(--bg); border-left: 2px solid var(--green); margin-bottom: 8px;
+  }
+  .pb-mem strong { color: var(--green-dark); }
+  .pb-cta { font-size: 12px; color: var(--blue); cursor: pointer; font-weight: 500; }
+  .pb-cta:hover { text-decoration: underline; }
+
+  /* MAP */
+  .map-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 0.75rem; }
+  .mc {
+    padding: 7px 4px; border-radius: 4px; text-align: center;
+    cursor: pointer; border: 1.5px solid transparent; transition: all 0.15s;
+  }
+  .mc:hover, .mc.sel { border-color: var(--green); }
+  .mc.r { background: var(--red-bg); } .mc.a { background: var(--amber-bg); } .mc.g { background: var(--green-bg); }
+  .mc-name { font-size: 12px; font-weight: 500; }
+  .mc.r .mc-name { color: var(--red-dark); } .mc.a .mc-name { color: var(--amber-dark); } .mc.g .mc-name { color: var(--green-dark); }
+  .mc-pct { font-size: 11px; }
+  .mc.r .mc-pct { color: #A32D2D; } .mc.a .mc-pct { color: #854F0B; } .mc.g .mc-pct { color: #3B6D11; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
+
+  /* BARS */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+  .bar-label { font-size: 13px; color: var(--text2); min-width: 110px; }
+  .bar-track { flex: 1; background: var(--bg2); border-radius: 4px; height: 7px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+  .bar-val { font-size: 13px; font-weight: 500; color: var(--text); min-width: 34px; text-align: right; }
+
+  /* STUDENTS */
+  .srow { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 0.5px solid var(--border); }
+  .srow:last-child { border-bottom: none; }
+  .av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; flex-shrink: 0; }
+  .sname { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; }
+  .sdet { font-size: 12px; color: var(--text2); }
+  .rpill { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+  .rpill.alto { background: var(--red-bg); color: var(--red-dark); }
+  .rpill.medio { background: var(--amber-bg); color: var(--amber-dark); }
+
+  /* ACTION ITEMS */
+  .alist { display: flex; flex-direction: column; gap: 6px; }
+  .aitem {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: var(--radius);
+    border: 0.5px solid var(--border); background: var(--bg2);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .aitem:hover { border-color: var(--border2); }
+  .aitem.done { opacity: 0.45; }
+  .aitem.done .atext { text-decoration: line-through; }
+  .aitem.done .acheck { background: var(--green); border-color: var(--green); }
+  .atag { font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; }
+  .atag.cr { background: var(--red-bg); color: var(--red-dark); }
+  .atag.hi { background: var(--amber-bg); color: var(--amber-dark); }
+  .atag.rp { background: var(--blue-bg); color: var(--blue-dark); }
+  .atag.op { background: var(--bg2); color: var(--text2); border: 0.5px solid var(--border); }
+  .atext { font-size: 13px; color: var(--text); flex: 1; line-height: 1.3; }
+  .acheck {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 1.5px solid var(--border2); display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s;
+  }
+  .acheck-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--bg); }
+
+  /* TIMELINE */
+  .timeline { border-left: 2px solid var(--border); padding-left: 1.25rem; }
+  .tl-item { position: relative; padding-bottom: 1rem; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-dot {
+    position: absolute; left: -1.42rem; top: 4px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--green); border: 2px solid var(--bg);
+  }
+  .tl-date { font-size: 11px; color: var(--text2); margin-bottom: 1px; }
+  .tl-text { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .tl-sub { font-size: 12px; color: var(--text2); }
+  .tl-match { font-size: 12px; color: var(--green-dark); margin-top: 2px; }
+
+  /* EVOLUTION */
+  .evo-compare { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 1rem; }
+  .evo-card { background: var(--bg2); border-radius: var(--radius); padding: 0.85rem; }
+  .evo-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .evo-from { font-size: 13px; color: var(--text2); text-decoration: line-through; }
+  .evo-to { font-size: 20px; font-weight: 500; }
+  .evo-delta { font-size: 12px; padding: 2px 7px; border-radius: 10px; display: inline-block; margin-top: 4px; }
+  .evo-delta.pos { background: var(--green-bg); color: #3B6D11; }
+  .evo-delta.neg { background: var(--red-bg); color: var(--red-dark); }
+
+  /* NARRATIVE */
+  .nb { padding: 1rem 1.25rem; border-radius: var(--radius-lg); margin-bottom: 0.75rem; border: 0.5px solid; }
+  .nb.past { background: #F1EFE8; border-color: #D3D1C7; }
+  .nb.act { background: var(--blue-bg); border-color: #B5D4F4; }
+  .nb.now-g { background: var(--green-bg); border-color: #9FE1CB; }
+  .nb.now-r { background: var(--red-bg); border-color: #F7C1C1; }
+  .nb.now-a { background: var(--amber-bg); border-color: #FAC775; }
+  .nb-moment { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 5px; }
+  .nb.past .nb-moment { color: #5F5E5A; }
+  .nb.act .nb-moment { color: var(--blue); }
+  .nb.now-g .nb-moment { color: var(--green-dark); }
+  .nb.now-r .nb-moment { color: var(--red-dark); }
+  .nb.now-a .nb-moment { color: var(--amber-dark); }
+  .nb-text { font-size: 14px; line-height: 1.65; }
+  .nb.past .nb-text { color: #2C2C2A; }
+  .nb.act .nb-text { color: #042C53; }
+  .nb.now-g .nb-text { color: #085041; }
+  .nb.now-r .nb-text { color: var(--red-dark); }
+  .nb.now-a .nb-text { color: var(--amber-dark); }
+  .nb-judgment { font-size: 12px; font-weight: 500; margin-top: 7px; padding-top: 7px; border-top: 0.5px solid; }
+  .nb.past .nb-judgment { border-color: #B4B2A9; color: #444441; }
+  .nb.act .nb-judgment { border-color: #85B7EB; color: var(--blue-dark); }
+  .nb.now-g .nb-judgment { border-color: #5DCAA5; color: var(--green-dark); }
+  .nb.now-r .nb-judgment { border-color: #F09595; color: var(--red-dark); }
+  .nb.now-a .nb-judgment { border-color: #EF9F27; color: var(--amber-dark); }
+  .nb-tension { font-size: 12px; margin-top: 5px; color: #854F0B; }
+
+  .suggest { padding: 0.85rem 1.1rem; background: var(--bg2); border-left: 3px solid var(--green); margin-bottom: 0.75rem; }
+  .suggest-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; color: var(--green-dark); margin-bottom: 4px; }
+  .suggest-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .suggest.r { border-color: var(--red); } .suggest.r .suggest-label { color: var(--red-dark); }
+  .suggest.a { border-color: var(--amber); } .suggest.a .suggest-label { color: var(--amber-dark); }
+
+  /* NTAB */
+  .ntab { display: flex; gap: 4px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .ntab button {
+    padding: 5px 14px; font-size: 12px;
+    border: 0.5px solid var(--border); border-radius: 20px;
+    background: var(--bg2); color: var(--text2);
+    cursor: pointer; font-family: var(--font); transition: all 0.15s;
+  }
+  .ntab button.on {
+    background: var(--bg); color: var(--text);
+    border-color: var(--border2); font-weight: 500;
+  }
+  .nstory { display: none; } .nstory.on { display: block; }
+
+  /* BUTTONS */
+  .btn-p {
+    padding: 8px 18px; background: var(--text); color: var(--bg);
+    border: none; border-radius: var(--radius); font-size: 13px;
+    font-weight: 500; cursor: pointer; font-family: var(--font); transition: opacity 0.15s;
+  }
+  .btn-p:hover { opacity: 0.85; }
+  .btn-s {
+    padding: 8px 14px; background: transparent; color: var(--text);
+    border: 0.5px solid var(--border2); border-radius: var(--radius);
+    font-size: 13px; cursor: pointer; font-family: var(--font); transition: background 0.15s;
+  }
+  .btn-s:hover { background: var(--bg2); }
+
+  /* FORM ELEMENTS */
+  .action-input {
+    width: 100%; padding: 10px 14px; font-size: 14px;
+    border: 0.5px solid var(--border2); border-radius: var(--radius);
+    background: var(--bg); color: var(--text); outline: none;
+    margin-bottom: 0.75rem; font-family: var(--font); resize: vertical;
+    transition: border-color 0.15s;
+  }
+  .action-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+  .tags-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .tag {
+    padding: 4px 12px; border-radius: 20px; font-size: 12px;
+    cursor: pointer; border: 0.5px solid var(--border);
+    background: var(--bg2); color: var(--text2); transition: all 0.15s; user-select: none;
+  }
+  .tag:hover, .tag.sel { background: var(--green-bg); border-color: #5DCAA5; color: var(--green-dark); }
+  select {
+    font-size: 13px; padding: 6px 10px;
+    border: 0.5px solid var(--border2); border-radius: var(--radius);
+    background: var(--bg); color: var(--text); font-family: var(--font); cursor: pointer;
+  }
+
+  /* IMPORT */
+  .src-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 1rem; }
+  .src-btn {
+    padding: 0.75rem; background: var(--bg2);
+    border: 0.5px solid var(--border); border-radius: var(--radius);
+    text-align: center; cursor: pointer; transition: all 0.15s;
+  }
+  .src-btn:hover, .src-btn.sel { border-color: var(--green); background: var(--green-bg); }
+  .src-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .src-type { font-size: 11px; color: var(--text2); }
+  .step-row { display: flex; gap: 4px; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+  .step { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: var(--bg2); color: var(--text2); }
+  .step.done { background: var(--green-bg); color: var(--green-dark); }
+  .step-arr { font-size: 12px; color: var(--text2); }
+  .import-zone {
+    border: 1.5px dashed var(--border2); border-radius: var(--radius-lg);
+    padding: 2rem; text-align: center; margin-bottom: 1rem; background: var(--bg2);
+  }
+  .ptable { width: 100%; font-size: 12px; border-collapse: collapse; }
+  .ptable th {
+    font-size: 11px; color: var(--text2); text-align: left;
+    padding: 6px 8px; border-bottom: 0.5px solid var(--border); font-weight: 500;
+  }
+  .ptable td { padding: 6px 8px; border-bottom: 0.5px solid var(--border); color: var(--text); }
+
+  /* INSIGHT BLOCKS */
+  .ib { padding: 1rem 1.25rem; border-left: 3px solid; margin-bottom: 0.75rem; }
+  .ib.r { background: var(--red-bg); border-color: var(--red); }
+  .ib.a { background: var(--amber-bg); border-color: var(--amber); }
+  .ib.g { background: var(--green-bg); border-color: #639922; }
+  .ib-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .ib.r .ib-title { color: var(--red-dark); }
+  .ib.a .ib-title { color: var(--amber-dark); }
+  .ib.g .ib-title { color: #27500A; }
+  .ib-body { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .ib-act { font-size: 12px; margin-top: 6px; color: var(--blue); font-weight: 500; cursor: pointer; }
+
+  /* OTHER NARRATIVES */
+  .other-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 12px; border-radius: var(--radius);
+    border: 0.5px solid var(--border); background: var(--bg2);
+    cursor: pointer; margin-bottom: 6px; transition: border-color 0.15s;
+  }
+  .other-item:hover { border-color: var(--border2); }
+  .oi-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .oi-dot.r { background: var(--red); } .oi-dot.a { background: var(--amber); } .oi-dot.g { background: var(--green); }
+  .oi-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .oi-ctx { font-size: 12px; color: var(--text2); line-height: 1.35; }
+  .oi-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; margin-left: auto; flex-shrink: 0; }
+  .oi-badge.r { background: var(--red-bg); color: var(--red-dark); }
+  .oi-badge.a { background: var(--amber-bg); color: var(--amber-dark); }
+  .oi-badge.g { background: var(--green-bg); color: #27500A; }
+
+  .kpi-chip {
+    background: var(--bg2); border-radius: var(--radius);
+    padding: 6px 12px; font-size: 12px; color: var(--text2);
+    display: inline-block; margin: 3px 4px 3px 0;
+  }
+  .divider { height: 0.5px; background: var(--border); margin: 0.75rem 0; }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .two-col { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+    .pb-row { grid-template-columns: 1fr; }
+    .evo-compare { grid-template-columns: 1fr; }
+    .map-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (max-width: 420px) {
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+    .evo-compare { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- CONFIG BAR -->
+<div class="config-bar" id="configBar">
+  <div class="config-dot"></div>
+  <label style="white-space:nowrap">Nombre del colegio:</label>
+  <input type="text" id="schoolInput" value="Instituto Secundario San Martín"
+         oninput="updateSchool(this.value)" placeholder="Nombre del colegio...">
+  <span class="config-hide" onclick="document.getElementById('configBar').style.display='none'">ocultar ×</span>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">G<span>ESTED</span></div>
+  <div class="inst-name" id="schoolDisplay">Instituto Secundario San Martín</div>
+  <span style="font-size:12px;color:var(--text2);margin-left:2px"> · Ciclo 2025</span>
+  <div style="flex:1"></div>
+  <div class="alert-btn" onclick="toggleAlerts()">
+    <div class="alert-dot"></div>
+    <span class="alert-btn-text" id="alertBtnTxt">4 alertas activas — ver ahora</span>
+  </div>
+</div>
+
+<!-- ALERTS PANEL -->
+<div class="alerts-overlay" id="alertsPanel">
+  <div class="ao-header">
+    <span class="ao-title">Alertas activas — priorizadas por urgencia</span>
+    <span class="ao-close" onclick="toggleAlerts()">cerrar</span>
+  </div>
+  <div class="ao-item"><div class="ao-dot r"></div><div class="ao-text">3°B: aprobación cayó al 34% — cuarto trimestre consecutivo en baja. Sin intervención registrada en 21 días.</div><span class="badge r">Urgente</span></div>
+  <div class="ao-item"><div class="ao-dot r"></div><div class="ao-text">Matemática: rendimiento 31% por debajo del promedio en 4 cursos. Mismo docente. Patrón de dos años.</div><span class="badge r">Crítico</span></div>
+  <div class="ao-item"><div class="ao-dot a"></div><div class="ao-text">11 alumnos combinan inasistencias +20% con desaprobación en más de la mitad de las materias.</div><span class="badge a">Riesgo alto</span></div>
+  <div class="ao-item"><div class="ao-dot a"></div><div class="ao-text">3 docentes con carga incompleta hace 12 días: Física (3°B), Historia (5°A), Biología (2°A).</div><span class="badge a">Pendiente</span></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="active" onclick="go(0)">Dashboard</button>
+  <button onclick="go(1)">Importar datos</button>
+  <button onclick="go(2)">Insights</button>
+  <button onclick="go(3)">Vista de curso</button>
+  <button onclick="go(4)">Registrar acción</button>
+  <button onclick="go(5)">Evolución</button>
+  <button onclick="go(6)">Narrativa</button>
+</nav>
+
+<!-- ═══════════ SCREEN 0: DASHBOARD ═══════════ -->
+<div class="screen active" id="s0">
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">Cursos en alerta</div><div class="kpi-main"><span class="kpi-val r">6</span><span class="delta up">+3 esta semana</span></div></div>
+    <div class="kpi"><div class="kpi-label">Alumnos en riesgo</div><div class="kpi-main"><span class="kpi-val r">24</span><span class="delta up">+6 esta semana</span></div></div>
+    <div class="kpi"><div class="kpi-label">Materias críticas</div><div class="kpi-main"><span class="kpi-val r">4</span><span class="delta up">+2 esta semana</span></div></div>
+    <div class="kpi"><div class="kpi-label">Docentes pendientes</div><div class="kpi-main"><span class="kpi-val a">3</span><span class="delta neu">sin cambio</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="sec">Prioridades de esta semana — clic para ver causa, impacto y acción</div>
+    <div class="plist">
+
+      <div class="pitem open" onclick="toggleP(this)">
+        <div class="ph">
+          <div class="pin r">1</div>
+          <div class="pc">
+            <div class="pt">Intervenir en 3°B — caída sostenida en 4 trimestres consecutivos</div>
+            <div class="ps">Posible causa: <em>clima grupal deteriorado + docente de Matemática sin soporte + 3 materias sin carga completa</em></div>
+          </div>
+          <div class="pr"><span class="pimp r">34% aprobación · 11 alumnos en riesgo</span><span class="chev">›</span></div>
+        </div>
+        <div class="pb">
+          <div class="pb-row">
+            <div><div class="pb-lbl">Qué está pasando</div><div class="pb-val">Aprobación: 34% · Promedio inst.: 67% · Desvío: −33 pts</div></div>
+            <div><div class="pb-lbl">Por qué importa</div><div class="pb-val">A este ritmo, más del 40% del curso cierra el año sin condiciones de promoción</div></div>
+            <div><div class="pb-lbl">Qué hacer</div><div class="pb-val">Reunión de equipo docente + preceptoría + familias esta semana — no puede esperar</div></div>
+          </div>
+          <div class="pb-mem">Sin acciones registradas en los últimos 21 días.</div>
+          <span class="pb-cta" onclick="event.stopPropagation();go(3)">Ver vista de curso →</span>
+        </div>
+      </div>
+
+      <div class="pitem" onclick="toggleP(this)">
+        <div class="ph">
+          <div class="pin r">2</div>
+          <div class="pc">
+            <div class="pt">Matemática con rendimiento crítico en 4 cursos — mismo docente</div>
+            <div class="ps">Posible causa: <em>patrón pedagógico sostenido por 2 años · no es un problema de los grupos</em></div>
+          </div>
+          <div class="pr"><span class="pimp r">31% bajo promedio inst. · 4 cursos afectados</span><span class="chev">›</span></div>
+        </div>
+        <div class="pb">
+          <div class="pb-row">
+            <div><div class="pb-lbl">Qué está pasando</div><div class="pb-val">Cursos 2°A, 3°B, 4°A y 5°B con Matemática entre 28% y 41%</div></div>
+            <div><div class="pb-lbl">Por qué importa</div><div class="pb-val">El patrón se repite con el mismo docente en distintos años y grupos</div></div>
+            <div><div class="pb-lbl">Qué hacer</div><div class="pb-val">Reunión de acompañamiento pedagógico — de soporte, no disciplinar</div></div>
+          </div>
+          <div class="pb-mem">Sin acciones registradas para este patrón.</div>
+          <span class="pb-cta" onclick="event.stopPropagation();go(2)">Ver insight completo →</span>
+        </div>
+      </div>
+
+      <div class="pitem" onclick="toggleP(this)">
+        <div class="ph">
+          <div class="pin a">3</div>
+          <div class="pc">
+            <div class="pt">11 alumnos en riesgo combinado alto — requieren intervención individual</div>
+            <div class="ps">Posible causa: <em>inasistencias +20% + desaprobación en más de 5 materias + al menos 1 registro conductual</em></div>
+          </div>
+          <div class="pr"><span class="pimp a">38% del riesgo total del período</span><span class="chev">›</span></div>
+        </div>
+        <div class="pb">
+          <div class="pb-row">
+            <div><div class="pb-lbl">Qué está pasando</div><div class="pb-val">11 alumnos concentran los tres factores de riesgo simultáneamente</div></div>
+            <div><div class="pb-lbl">Por qué importa</div><div class="pb-val">Riesgo combinado tiene mayor correlación con abandono que el riesgo simple</div></div>
+            <div><div class="pb-lbl">Qué hacer</div><div class="pb-val">Protocolo individual + contacto familiar esta semana</div></div>
+          </div>
+          <div class="pb-mem">4 de los 11 ya tuvieron intervención previa sin seguimiento posterior.</div>
+          <span class="pb-cta">Ver lista de alumnos →</span>
+        </div>
+      </div>
+
+      <div class="pitem" onclick="toggleP(this)">
+        <div class="ph">
+          <div class="pin g">4</div>
+          <div class="pc">
+            <div class="pt">4°B muestra mejora sostenida por segundo trimestre — confirmar acciones</div>
+            <div class="ps">Contexto: <em>mejora coincide con 4 acciones registradas hace 8 semanas</em></div>
+          </div>
+          <div class="pr"><span class="pimp g">Aprobación +22 pts en 2 trimestres</span><span class="chev">›</span></div>
+        </div>
+        <div class="pb">
+          <div class="pb-row">
+            <div><div class="pb-lbl">Qué está pasando</div><div class="pb-val">45%→67% aprobación · Inasistencias −14% · Riesgo: 9→3 alumnos</div></div>
+            <div><div class="pb-lbl">Por qué importa</div><div class="pb-val">Es la mayor mejora de la institución este año — vale documentarlo</div></div>
+            <div><div class="pb-lbl">Qué hacer</div><div class="pb-val">Sostener acompañamiento y documentar como práctica replicable</div></div>
+          </div>
+          <div class="pb-mem"><strong>Acciones previas:</strong> reuniones con familias · refuerzo focalizado en Lengua · acompañamiento al docente de Matemática</div>
+          <span class="pb-cta" onclick="event.stopPropagation();go(6)">Ver narrativa completa →</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card" style="margin-bottom:0">
+      <div class="sec">Mapa de cursos — clic para ver detalle y acción</div>
+      <div class="map-grid">
+        <div class="mc g" onclick="openC(0)"><div class="mc-name">1°A</div><div class="mc-pct">72%</div></div>
+        <div class="mc g" onclick="openC(1)"><div class="mc-name">1°B</div><div class="mc-pct">69%</div></div>
+        <div class="mc a" onclick="openC(2)"><div class="mc-name">2°A</div><div class="mc-pct">54%</div></div>
+        <div class="mc a" onclick="openC(3)"><div class="mc-name">2°B</div><div class="mc-pct">58%</div></div>
+        <div class="mc g" onclick="openC(4)"><div class="mc-name">3°A</div><div class="mc-pct">71%</div></div>
+        <div class="mc r" onclick="openC(5)"><div class="mc-name">3°B</div><div class="mc-pct">34%</div></div>
+        <div class="mc a" onclick="openC(6)"><div class="mc-name">4°A</div><div class="mc-pct">56%</div></div>
+        <div class="mc g" onclick="openC(7)"><div class="mc-name">4°B</div><div class="mc-pct">67%</div></div>
+        <div class="mc g" onclick="openC(8)"><div class="mc-name">5°A</div><div class="mc-pct">74%</div></div>
+        <div class="mc a" onclick="openC(9)"><div class="mc-name">5°B</div><div class="mc-pct">61%</div></div>
+        <div class="mc g" onclick="openC(10)"><div class="mc-name">6°A</div><div class="mc-pct">79%</div></div>
+        <div class="mc g" onclick="openC(11)"><div class="mc-name">6°B</div><div class="mc-pct">82%</div></div>
+      </div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#EAF3DE"></div>≥65% aceptable</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#FAEEDA"></div>50–64% seguimiento</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#FCEBEB"></div>&lt;50% alerta</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="sec" id="mapTitle">Seleccioná un curso</div>
+      <div id="mapEmpty" style="font-size:13px;color:var(--text2);line-height:1.6">Hacé clic en cualquier celda del mapa para ver qué está pasando, por qué y qué acción tomar.</div>
+      <div id="mapDetail" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN 1: IMPORTAR ═══════════ -->
+<div class="screen" id="s1">
+  <div class="card">
+    <div class="step-row">
+      <div class="step done">1 · Seleccioná origen</div><span class="step-arr">›</span>
+      <div class="step">2 · Confirmá datos</div><span class="step-arr">›</span>
+      <div class="step">3 · Procesando</div>
+    </div>
+    <div class="sec">¿De dónde importás los datos?</div>
+    <div class="src-grid">
+      <div class="src-btn sel" onclick="selSrc(this)"><div class="src-name">Hosking</div><div class="src-type">Sistema de gestión</div></div>
+      <div class="src-btn" onclick="selSrc(this)"><div class="src-name">Xhendra</div><div class="src-type">Sistema de gestión</div></div>
+      <div class="src-btn" onclick="selSrc(this)"><div class="src-name">Excel / CSV</div><div class="src-type">Archivo local</div></div>
+    </div>
+    <div class="import-zone">
+      <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:4px">Hosking conectado</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:1rem">Última sincronización: hace 2 días · Año lectivo 2025</div>
+      <button class="btn-p">Sincronizar ahora</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec">Vista previa de datos detectados</div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1rem">
+      <div class="kpi"><div class="kpi-label">Alumnos</div><div class="kpi-val" style="font-size:22px;font-weight:500">312</div></div>
+      <div class="kpi"><div class="kpi-label">Cursos</div><div class="kpi-val" style="font-size:22px;font-weight:500">12</div></div>
+      <div class="kpi"><div class="kpi-label">Materias</div><div class="kpi-val" style="font-size:22px;font-weight:500">8</div></div>
+      <div class="kpi"><div class="kpi-label">Docentes</div><div class="kpi-val" style="font-size:22px;font-weight:500">26</div></div>
+    </div>
+    <table class="ptable">
+      <tr><th>Curso</th><th>Alumnos</th><th>Materias</th><th>Calificaciones</th><th>Asistencia</th></tr>
+      <tr><td>1°A</td><td>27</td><td>8/8</td><td><span class="badge g">completo</span></td><td><span class="badge g">disponible</span></td></tr>
+      <tr><td>2°A</td><td>26</td><td>8/8</td><td><span class="badge g">completo</span></td><td><span class="badge g">disponible</span></td></tr>
+      <tr><td>3°B</td><td>28</td><td>5/8</td><td><span class="badge r">incompleto</span></td><td><span class="badge g">disponible</span></td></tr>
+      <tr><td>4°A</td><td>25</td><td>8/8</td><td><span class="badge g">completo</span></td><td><span class="badge g">disponible</span></td></tr>
+      <tr><td>5°A</td><td>26</td><td>7/8</td><td><span class="badge a">parcial</span></td><td><span class="badge g">disponible</span></td></tr>
+    </table>
+    <div style="font-size:12px;color:var(--text2);margin-top:8px">Mostrando 5 de 12 cursos</div>
+    <div class="divider"></div>
+    <div style="background:var(--green-bg);border-radius:var(--radius);padding:0.75rem 1rem;font-size:13px;color:var(--green-dark);margin-bottom:0.75rem">Procesamos la información y detectamos patrones automáticamente. No necesitás configurar nada.</div>
+    <div style="display:flex;gap:8px"><button class="btn-p" onclick="go(2)">Ver insights generados →</button><button class="btn-s">Ver log de importación</button></div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN 2: INSIGHTS ═══════════ -->
+<div class="screen" id="s2">
+  <div class="card">
+    <div style="display:flex;align-items:center;margin-bottom:0.75rem">
+      <div class="sec" style="margin:0">23 insights detectados</div>
+      <div style="flex:1"></div>
+      <div style="font-size:12px;color:var(--text2)">Período 1 · 2025</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge r">7 críticos</span><span class="badge a">10 en seguimiento</span><span class="badge g">6 positivos</span></div>
+  </div>
+  <div class="ib r"><div class="ib-title">3°B presenta la aprobación más baja de la institución: 34%</div><div class="ib-body">El promedio institucional es 67%. El desvío de 33 puntos es el mayor registrado en cuatro años de datos. Afecta a 6 de 8 materias y persiste por cuarto trimestre consecutivo.</div><div class="ib-act">Acción sugerida: Intervención coordinada esta semana — dirección + preceptoría + familias →</div></div>
+  <div class="ib r"><div class="ib-title">Matemática con rendimiento crítico transversal: 4 cursos, mismo docente</div><div class="ib-body">Cursos 2°A, 3°B, 4°A y 5°B registran aprobación en Matemática entre 28% y 41%, con el mismo docente. El patrón se sostiene desde el año anterior. No es un problema de los grupos.</div><div class="ib-act">Acción sugerida: Reunión de acompañamiento pedagógico — de soporte, no disciplinar →</div></div>
+  <div class="ib a"><div class="ib-title">11 alumnos en riesgo combinado alto distribuidos en 5 cursos</div><div class="ib-body">Concentran inasistencias superiores al 20%, desaprobación en más de 5 materias y al menos un registro conductual en el período. 4 de ellos ya tuvieron intervención previa sin seguimiento.</div><div class="ib-act">Acción sugerida: Protocolo individual + contacto familiar urgente →</div></div>
+  <div class="ib a"><div class="ib-title">3 docentes con carga incompleta bloquean el análisis en 3 cursos</div><div class="ib-body">Física en 3°B, Historia en 5°A y Biología en 2°A llevan 12 días sin datos. El análisis de esos cursos es parcial y puede estar ocultando problemas adicionales.</div><div class="ib-act">Acción sugerida: Notificación directa + fecha límite en 48h →</div></div>
+  <div class="ib g"><div class="ib-title">4°B muestra la mayor mejora de la institución este año</div><div class="ib-body">Aprobación subió de 45% a 67% en dos trimestres. Inasistencias bajaron 14%. Alumnos en riesgo pasaron de 9 a 3. La mejora coincide con 4 acciones registradas hace 8 semanas.</div><div class="ib-act" onclick="go(5)" style="cursor:pointer">Ver evolución completa →</div></div>
+</div>
+
+<!-- ═══════════ SCREEN 3: VISTA DE CURSO ═══════════ -->
+<div class="screen" id="s3">
+  <div class="card">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1rem">
+      <div>
+        <div style="font-size:20px;font-weight:500;color:var(--text);margin-bottom:3px">3°B</div>
+        <div style="font-size:13px;color:var(--text2)">28 alumnos · 8 materias · Preceptor: Gustavo Pereyra · Período 1 · 2025</div>
+      </div>
+      <span class="badge r">Alerta crítica</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+      <div class="kpi"><div class="kpi-label">Aprobación promedio</div><div class="kpi-val r">34%</div><div style="font-size:11px;color:var(--text2);margin-top:2px">Promedio inst.: 67%</div></div>
+      <div class="kpi"><div class="kpi-label">Asistencia promedio</div><div class="kpi-val r">71%</div><div style="font-size:11px;color:var(--text2);margin-top:2px">Umbral mínimo: 85%</div></div>
+      <div class="kpi"><div class="kpi-label">Alumnos en riesgo</div><div class="kpi-val r">11</div><div style="font-size:11px;color:var(--text2);margin-top:2px">39% del total del curso</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="border:1.5px solid #F09595">
+    <div class="sec" style="color:var(--red-dark)">Acciones recomendadas — qué hacer hoy</div>
+    <div class="alist">
+      <div class="aitem" onclick="this.classList.toggle('done')"><span class="atag cr">Crítico</span><span class="atext">Reunión urgente: dirección + preceptoría + equipo docente completo</span><div class="acheck"><div class="acheck-dot"></div></div></div>
+      <div class="aitem" onclick="this.classList.toggle('done')"><span class="atag cr">Crítico</span><span class="atext">Intervenir Matemática: reunión de acompañamiento pedagógico al docente</span><div class="acheck"><div class="acheck-dot"></div></div></div>
+      <div class="aitem" onclick="this.classList.toggle('done')"><span class="atag hi">Alto impacto</span><span class="atext">Contactar familias de los 11 alumnos en riesgo alto esta semana</span><div class="acheck"><div class="acheck-dot"></div></div></div>
+      <div class="aitem" onclick="this.classList.toggle('done')"><span class="atag op">Operativo</span><span class="atext">Completar carga de Física, Historia y Biología — fecha límite 48h</span><div class="acheck"><div class="acheck-dot"></div></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec">Qué está pasando en este curso</div>
+    <div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:6px">La caída no está concentrada en una materia — afecta a 6 de 8. Esto descarta una causa académica puntual. La asistencia está 14 puntos por debajo del umbral mínimo y hay 11 alumnos con tres factores de riesgo simultáneos. El patrón lleva cuatro trimestres sin revertirse.</div>
+    <div style="font-size:13px;color:var(--text2)">Ed. Física mantiene 78% de aprobación — el único punto de contacto positivo con el grupo. Puede ser una entrada para recuperar vínculo antes de la intervención académica.</div>
+  </div>
+
+  <div class="two-col">
+    <div class="card" style="margin-bottom:0">
+      <div class="sec">Aprobación por materia</div>
+      <div class="bar-row"><span class="bar-label">Lengua</span><div class="bar-track"><div class="bar-fill" style="width:42%;background:#EF9F27"></div></div><span class="bar-val">42%</span></div>
+      <div class="bar-row"><span class="bar-label">Matemática</span><div class="bar-track"><div class="bar-fill" style="width:28%;background:var(--red)"></div></div><span class="bar-val">28%</span></div>
+      <div class="bar-row"><span class="bar-label">Historia</span><div class="bar-track"><div class="bar-fill" style="width:35%;background:var(--red)"></div></div><span class="bar-val">35%</span></div>
+      <div class="bar-row"><span class="bar-label">Geografía</span><div class="bar-track"><div class="bar-fill" style="width:38%;background:var(--red)"></div></div><span class="bar-val">38%</span></div>
+      <div class="bar-row"><span class="bar-label">Biología</span><div class="bar-track"><div class="bar-fill" style="width:44%;background:#EF9F27"></div></div><span class="bar-val">44%</span></div>
+      <div class="bar-row"><span class="bar-label">Inglés</span><div class="bar-track"><div class="bar-fill" style="width:55%;background:#EF9F27"></div></div><span class="bar-val">55%</span></div>
+      <div class="bar-row"><span class="bar-label">Ed. Física</span><div class="bar-track"><div class="bar-fill" style="width:78%;background:#5DCAA5"></div></div><span class="bar-val">78%</span></div>
+      <div style="border-top:0.5px dashed var(--border2);margin-top:6px;padding-top:6px;font-size:11px;color:var(--text2)">Promedio inst.: 67% — 5 materias por debajo del umbral crítico</div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="sec">Evolución — 4 trimestres</div>
+      <div style="display:flex;align-items:flex-end;gap:0;margin-bottom:8px">
+        <div style="flex:1;text-align:center"><div style="width:34px;height:58px;margin:0 auto 4px;border-radius:3px 3px 0 0;background:#B4B2A9"></div><div style="font-size:12px;font-weight:500;color:#5F5E5A">58%</div><div style="font-size:10px;color:var(--text2)">T1/24</div></div>
+        <div style="padding:0 3px;align-self:center;margin-bottom:18px;color:var(--red);font-size:10px">▼</div>
+        <div style="flex:1;text-align:center"><div style="width:34px;height:48px;margin:0 auto 4px;border-radius:3px 3px 0 0;background:#FAC775"></div><div style="font-size:12px;font-weight:500;color:#854F0B">48%</div><div style="font-size:10px;color:var(--text2)">T2/24</div></div>
+        <div style="padding:0 3px;align-self:center;margin-bottom:18px;color:var(--red);font-size:10px">▼</div>
+        <div style="flex:1;text-align:center"><div style="width:34px;height:42px;margin:0 auto 4px;border-radius:3px 3px 0 0;background:#F09595"></div><div style="font-size:12px;font-weight:500;color:#A32D2D">42%</div><div style="font-size:10px;color:var(--text2)">T1/25</div></div>
+        <div style="padding:0 3px;align-self:center;margin-bottom:18px;color:var(--red);font-size:10px">▼</div>
+        <div style="flex:1;text-align:center"><div style="width:34px;height:34px;margin:0 auto 4px;border-radius:3px 3px 0 0;background:var(--red)"></div><div style="font-size:12px;font-weight:500;color:#A32D2D">34%</div><div style="font-size:10px;color:var(--text2)">Actual</div></div>
+        <div style="flex:2"></div>
+      </div>
+      <div style="font-size:13px;color:var(--red-dark);padding:8px 12px;background:var(--red-bg);border-left:3px solid var(--red);line-height:1.5">Caída sostenida de 24 puntos en 4 trimestres. Sin acciones que hayan revertido la tendencia.</div>
+      <div style="margin-top:10px;padding:8px 12px;background:var(--bg2);border-radius:var(--radius);font-size:12px;color:var(--text2);display:flex;align-items:center;justify-content:space-between">
+        <span>Sin acciones en los últimos 21 días</span>
+        <span style="color:var(--blue);cursor:pointer;font-weight:500" onclick="go(4)">+ Registrar →</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:0.75rem">
+    <div class="card" style="margin-bottom:0">
+      <div class="sec">Alumnos en riesgo <span style="font-weight:400;font-size:11px;color:var(--text2);text-transform:none;letter-spacing:0">— 11 alumnos · 39% del curso</span></div>
+      <div class="srow"><div class="av" style="background:var(--red-bg);color:var(--red-dark)">MV</div><div style="flex:1"><div class="sname">Matías Villalba</div><div class="sdet">Asist: 63% · Prom: 3.1 · 3 registros cond.</div></div><span class="rpill alto">Riesgo alto</span></div>
+      <div class="srow"><div class="av" style="background:var(--red-bg);color:var(--red-dark)">LR</div><div style="flex:1"><div class="sname">Luciana Romero</div><div class="sdet">Asist: 59% · Prom: 3.4 · intervención sin seguimiento</div></div><span class="rpill alto">Riesgo alto</span></div>
+      <div class="srow"><div class="av" style="background:var(--red-bg);color:var(--red-dark)">DM</div><div style="flex:1"><div class="sname">Diego Morales</div><div class="sdet">Asist: 67% · Prom: 3.8 · 2 registros cond.</div></div><span class="rpill alto">Riesgo alto</span></div>
+      <div class="srow"><div class="av" style="background:var(--amber-bg);color:var(--amber-dark)">VS</div><div style="flex:1"><div class="sname">Valentina Suárez</div><div class="sdet">Asist: 74% · Prom: 4.2 · baja en 5 materias</div></div><span class="rpill medio">Riesgo medio</span></div>
+      <div style="font-size:12px;color:var(--text2);margin-top:8px;text-align:center">+ 7 alumnos más</div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="sec">Acciones registradas</div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-dot" style="background:#888780"></div><div class="tl-date">24 mar 2025</div><div class="tl-text">Alerta activada por sistema</div><div class="tl-sub">Detección automática al cierre T1</div></div>
+        <div class="tl-item"><div class="tl-dot" style="background:#888780"></div><div class="tl-date">18 mar 2025</div><div class="tl-text">Nota en preceptoría — clima grupal</div><div class="tl-sub">Registro Gustavo Pereyra · Sin acción derivada</div></div>
+      </div>
+      <div style="margin-top:12px;padding:8px 10px;background:var(--red-bg);border-radius:var(--radius);font-size:12px;color:var(--red-dark)">Sin intervención formal en los últimos 21 días</div>
+      <div style="margin-top:8px"><button class="btn-p" onclick="go(4)" style="font-size:12px">Registrar acción urgente →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN 4: REGISTRAR ACCIÓN ═══════════ -->
+<div class="screen" id="s4">
+  <div class="card">
+    <div class="sec">Nueva acción</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:0.75rem">Curso: <strong>3°B</strong> · Período 1 · 2025</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:4px">¿Qué acción tomaste?</div>
+    <textarea class="action-input" rows="3" placeholder="Describila brevemente. Ej: Reunión con familias de alumnos en riesgo para coordinar acompañamiento en casa."></textarea>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:6px">O seleccioná una categoría rápida:</div>
+    <div class="tags-row">
+      <span class="tag" onclick="this.classList.toggle('sel')">Reunión con familias</span>
+      <span class="tag sel" onclick="this.classList.toggle('sel')">Reunión docente</span>
+      <span class="tag" onclick="this.classList.toggle('sel')">Intensificación pedagógica</span>
+      <span class="tag" onclick="this.classList.toggle('sel')">Cambio de estrategia</span>
+      <span class="tag" onclick="this.classList.toggle('sel')">Intervención individual</span>
+      <span class="tag" onclick="this.classList.toggle('sel')">Acompañamiento pedagógico</span>
+      <span class="tag" onclick="this.classList.toggle('sel')">Seguimiento preceptoría</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:1rem">
+      <div style="font-size:13px;color:var(--text2)">Responsable:</div>
+      <select><option>Dirección</option><option>Preceptoría</option><option>Jefe de departamento</option><option>Equipo de orientación</option></select>
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn-p">Guardar acción</button><button class="btn-s">Cancelar</button></div>
+  </div>
+  <div class="card">
+    <div class="sec">Historial — 3°B</div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot" style="background:#888780"></div><div class="tl-date">24 mar 2025</div><div class="tl-text">Alerta activada por sistema</div><div class="tl-sub">Detección automática · Patrón de caída sostenida</div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:#888780"></div><div class="tl-date">18 mar 2025</div><div class="tl-text">Nota en preceptoría — observación de clima grupal</div><div class="tl-sub">Gustavo Pereyra · Sin derivación formal</div></div>
+    </div>
+    <div style="margin-top:10px;padding:7px 10px;background:var(--red-bg);border-radius:var(--radius);font-size:12px;color:var(--red-dark)">Solo 2 registros en 4 trimestres — el sistema detectó el problema antes que la institución actuó</div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN 5: EVOLUCIÓN ═══════════ -->
+<div class="screen" id="s5">
+  <div class="card">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between">
+      <div>
+        <div style="font-size:20px;font-weight:500;color:var(--text);margin-bottom:3px">Evolución — 4°B</div>
+        <div style="font-size:13px;color:var(--text2)">Comparación entre períodos · Ciclo 2025</div>
+      </div>
+      <select><option>4°B — mejora sostenida</option><option>3°B — en crisis</option><option>2°A — en seguimiento</option></select>
+    </div>
+  </div>
+
+  <div style="background:var(--green-bg);border:0.5px solid #9FE1CB;border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:0.75rem">
+    <div style="font-size:11px;font-weight:500;color:var(--green-dark);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Lectura del período</div>
+    <div style="font-size:14px;color:#085041;line-height:1.65">El curso muestra la mayor mejora de la institución este año. Los tres indicadores clave mejoraron en forma simultánea y sostenida. Las acciones registradas hace 8 semanas coinciden con el punto de inflexión, aunque no se puede afirmar causalidad directa.</div>
+    <div style="margin-top:8px;font-size:12px;color:var(--green-dark);font-weight:500">4°B es el único curso que pasó de zona de alerta a zona aceptable en el ciclo 2025</div>
+  </div>
+
+  <div class="evo-compare">
+    <div class="evo-card"><div class="evo-label">Aprobación</div><div class="evo-from">45%</div><div class="evo-to" style="color:#3B6D11">67%</div><div class="evo-delta pos">+22 pts</div></div>
+    <div class="evo-card"><div class="evo-label">Inasistencias</div><div class="evo-from">22%</div><div class="evo-to" style="color:#3B6D11">8%</div><div class="evo-delta pos">−14 pts</div></div>
+    <div class="evo-card"><div class="evo-label">Alumnos en riesgo</div><div class="evo-from">9</div><div class="evo-to" style="color:#3B6D11">3</div><div class="evo-delta pos">−6 alumnos</div></div>
+  </div>
+
+  <div class="card">
+    <div class="sec">Evolución de aprobación</div>
+    <div style="display:flex;align-items:flex-end;gap:0;margin-bottom:8px">
+      <div style="flex:1;text-align:center"><div style="width:48px;height:45px;margin:0 auto 5px;border-radius:3px 3px 0 0;background:var(--red)"></div><div style="font-size:13px;font-weight:500;color:#A32D2D">45%</div><div style="font-size:11px;color:var(--text2)">T1/25</div></div>
+      <div style="padding:0 6px;align-self:center;margin-bottom:20px;color:var(--green);font-size:12px">›</div>
+      <div style="flex:1;text-align:center"><div style="width:48px;height:58px;margin:0 auto 5px;border-radius:3px 3px 0 0;background:#FAC775"></div><div style="font-size:13px;font-weight:500;color:#854F0B">58%</div><div style="font-size:11px;color:var(--text2)">T2/25</div></div>
+      <div style="padding:0 6px;align-self:center;margin-bottom:20px;color:var(--green);font-size:12px">›</div>
+      <div style="flex:1;text-align:center"><div style="width:48px;height:67px;margin:0 auto 5px;border-radius:3px 3px 0 0;background:#5DCAA5"></div><div style="font-size:13px;font-weight:500;color:var(--green-dark)">67%</div><div style="font-size:11px;color:var(--text2)">Actual</div></div>
+      <div style="flex:3"></div>
+    </div>
+    <div style="font-size:13px;color:var(--text2);padding-top:8px;border-top:0.5px solid var(--border)">Mejora sostenida en dos trimestres consecutivos, con aceleración desde que se registraron las acciones en febrero.</div>
+  </div>
+
+  <div class="card">
+    <div class="sec">Acciones registradas en el período</div>
+    <div style="background:var(--amber-bg);border-radius:var(--radius);padding:7px 12px;font-size:12px;color:var(--amber-dark);margin-bottom:1rem">Los cambios en los indicadores coinciden temporalmente con estas acciones. No se puede afirmar causalidad directa.</div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Feb 2025 · Dirección</div><div class="tl-text">Reuniones con familias de 7 alumnos en riesgo</div><div class="tl-match">Coincide con reducción de alumnos en riesgo de 9 a 3</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Feb 2025 · Jefe de departamento</div><div class="tl-text">Refuerzo focalizado en Lengua y Matemática</div><div class="tl-match">Coincide con mejora de aprobación en ambas materias (+18 pts y +14 pts)</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Ene 2025 · Dirección</div><div class="tl-text">Acompañamiento pedagógico al docente de Matemática</div><div class="tl-match">Coincide con mejora gradual desde T1</div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:#888780"></div><div class="tl-date">Ene 2025 · Preceptoría</div><div class="tl-text">Protocolo de seguimiento de asistencia</div><div class="tl-sub">Sin indicador directo asociado aún — efecto posible a mediano plazo</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN 6: NARRATIVA ═══════════ -->
+<div class="screen" id="s6">
+  <div class="card">
+    <div style="font-size:20px;font-weight:500;color:var(--text);margin-bottom:3px">Narrativa de gestión</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:1rem">Historia de cada curso · Ciclo 2025</div>
+    <div class="ntab">
+      <button class="on" onclick="showStory(0,this)">4°B — mejora sostenida</button>
+      <button onclick="showStory(1,this)">3°B — sin respuesta aún</button>
+      <button onclick="showStory(2,this)">Matemática — sin resolver</button>
+    </div>
+
+    <div class="nstory on" id="ns0">
+      <div class="nb past"><div class="nb-moment">Hace 3 meses — situación inicial</div><div class="nb-text">El curso 4°B llegó al ciclo 2025 con 45% de aprobación y 9 alumnos en riesgo combinado. Venía de dos trimestres sin mejora y sin acciones formales registradas.</div><div class="nb-judgment">La intervención demoró, pero llegó antes de que el curso cerrara sin posibilidad de recuperación.</div></div>
+      <div class="nb act"><div class="nb-moment">Acciones implementadas</div><div class="nb-text">Entre enero y febrero se registraron cuatro acciones: acompañamiento pedagógico al docente de Matemática, refuerzo focalizado en Lengua, reuniones con familias de 7 alumnos en riesgo, y protocolo de seguimiento de asistencia.</div><div class="nb-judgment">Las acciones fueron coordinadas y sostenidas en el tiempo. No fueron reacciones aisladas.</div></div>
+      <div class="nb now-g"><div class="nb-moment">Estado actual</div><div class="nb-text">La aprobación subió a 67%, las inasistencias bajaron 14 puntos y los alumnos en riesgo se redujeron de 9 a 3. Es la mayor mejora registrada en la institución este año.</div><div class="nb-tension">El curso todavía está en el límite inferior de la zona aceptable. La mejora es real pero frágil — requiere sostenimiento activo.</div><div class="nb-judgment">La mejora coincide con las acciones implementadas. El patrón es consistente en los tres indicadores.</div></div>
+      <div style="display:flex;flex-wrap:wrap;margin-bottom:0.75rem">
+        <span class="kpi-chip">Aprobación <strong style="color:#3B6D11">45%→67%</strong></span>
+        <span class="kpi-chip">Inasistencias <strong style="color:#3B6D11">−14 pts</strong></span>
+        <span class="kpi-chip">Riesgo <strong style="color:#3B6D11">9→3 alumnos</strong></span>
+        <span class="kpi-chip">Acciones <strong style="color:#854F0B">4</strong></span>
+      </div>
+      <div class="suggest"><div class="suggest-label">Sugerencia actual</div><div class="suggest-text">Sostener las acciones dos trimestres más y documentar el caso como práctica replicable para otros cursos en situación similar.</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-p" onclick="go(5)">Ver evolución completa</button><button class="btn-s" onclick="go(4)">Registrar nueva acción</button></div>
+    </div>
+
+    <div class="nstory" id="ns1">
+      <div class="nb past"><div class="nb-moment">Hace 4 trimestres — primera señal</div><div class="nb-text">El curso 3°B comenzó a mostrar caída en T1/2024 con 58% de aprobación. En ese momento no se registró ninguna acción institucional — se interpretó como variabilidad normal.</div><div class="nb-judgment">La señal estuvo disponible hace cuatro trimestres. No se actuó.</div></div>
+      <div class="nb act"><div class="nb-moment">Acciones implementadas</div><div class="nb-text">Solo se registraron dos notas en preceptoría sin derivación formal. No hubo reunión docente, ni contacto con familias, ni intervención en Matemática.</div><div class="nb-judgment">La respuesta institucional fue inexistente durante cuatro trimestres. No hubo acciones formales registradas.</div></div>
+      <div class="nb now-r"><div class="nb-moment">Estado actual</div><div class="nb-text">La aprobación cayó al 34% — 24 puntos en cuatro trimestres. 11 alumnos están en riesgo combinado. La asistencia promedio es 71%, muy por debajo del umbral mínimo.</div><div class="nb-tension">Sin intervención esta semana, el curso puede cerrar el año con más del 40% de los alumnos sin condiciones de promoción.</div><div class="nb-judgment">El costo de no actuar a tiempo se ve aquí con claridad.</div></div>
+      <div style="display:flex;flex-wrap:wrap;margin-bottom:0.75rem">
+        <span class="kpi-chip">Aprobación <strong style="color:#A32D2D">58%→34%</strong></span>
+        <span class="kpi-chip">Inasistencias <strong style="color:#A32D2D">+16 pts</strong></span>
+        <span class="kpi-chip">Riesgo <strong style="color:#A32D2D">3→11 alumnos</strong></span>
+        <span class="kpi-chip">Acciones formales <strong style="color:#A32D2D">0</strong></span>
+      </div>
+      <div class="suggest r"><div class="suggest-label">Sugerencia actual</div><div class="suggest-text">Escalar a intervención coordinada esta semana: dirección + preceptoría + docentes + familias. Cuatro trimestres sin respuesta no se revierten con una sola acción aislada.</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-p" onclick="go(3)">Ver vista de curso</button><button class="btn-s" onclick="go(4)">Registrar acción urgente</button></div>
+    </div>
+
+    <div class="nstory" id="ns2">
+      <div class="nb past"><div class="nb-moment">Dos años atrás — detección</div><div class="nb-text">Matemática comenzó a mostrar rendimiento sistemáticamente bajo en los cursos de un mismo docente. En ese momento no se tomó ninguna acción de acompañamiento.</div><div class="nb-judgment">El patrón era identificable desde el inicio. No se actuó.</div></div>
+      <div class="nb act"><div class="nb-moment">Acciones implementadas</div><div class="nb-text">Solo se registró una acción de acompañamiento en 4°B. En los otros tres cursos afectados (2°A, 3°B, 5°B) no hay ninguna acción registrada hasta la fecha.</div><div class="nb-judgment">La respuesta fue parcial: un curso atendido, tres sin intervención.</div></div>
+      <div class="nb now-a"><div class="nb-moment">Estado actual</div><div class="nb-text">El patrón persiste en los cuatro cursos. La aprobación en Matemática está entre 28% y 41%, con una media de 34% frente al 65% institucional. En 4°B hay una leve mejora; en los otros tres, sin cambios.</div><div class="nb-tension">El patrón transversal confirma que no es un problema de los grupos — es pedagógico o de soporte al docente.</div><div class="nb-judgment">Sin intervención coordinada, el patrón se va a repetir el año que viene.</div></div>
+      <div style="display:flex;flex-wrap:wrap;margin-bottom:0.75rem">
+        <span class="kpi-chip">Matemática inst. <strong style="color:#A32D2D">−31 pts vs promedio</strong></span>
+        <span class="kpi-chip">Cursos afectados <strong style="color:#A32D2D">4 de 12</strong></span>
+        <span class="kpi-chip">Acciones <strong style="color:#854F0B">1 de 4 cursos</strong></span>
+      </div>
+      <div class="suggest a"><div class="suggest-label">Sugerencia actual</div><div class="suggest-text">Extender a 2°A, 3°B y 5°B el acompañamiento pedagógico que se inició en 4°B. El enfoque debe ser de soporte, no disciplinar.</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-p" onclick="go(2)">Ver insight de Matemática</button><button class="btn-s" onclick="go(4)">Registrar acción</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec">Otras narrativas activas</div>
+    <div class="other-item" onclick="showStory(1,document.querySelectorAll('.ntab button')[1])">
+      <div class="oi-dot r"></div>
+      <div style="flex:1"><div class="oi-name">3°B — sin respuesta institucional efectiva</div><div class="oi-ctx">0 acciones formales · caída de 24 pts en 4 trimestres · 11 alumnos en riesgo</div></div>
+      <span class="oi-badge r">Urgente</span>
+    </div>
+    <div class="other-item" onclick="showStory(2,document.querySelectorAll('.ntab button')[2])">
+      <div class="oi-dot a"></div>
+      <div style="flex:1"><div class="oi-name">Matemática — patrón transversal en 4 cursos</div><div class="oi-ctx">Sin acciones en 3 de los 4 cursos afectados · mismo docente · patrón de 2 años</div></div>
+      <span class="oi-badge a">Sin resolver</span>
+    </div>
+    <div class="other-item" onclick="showStory(0,document.querySelectorAll('.ntab button')[0])">
+      <div class="oi-dot g"></div>
+      <div style="flex:1"><div class="oi-name">4°B — mejora sostenida confirmada</div><div class="oi-ctx">4 acciones registradas · mejora en los 3 indicadores · mayor progreso del ciclo</div></div>
+      <span class="oi-badge g">En seguimiento</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+const courses = [
+  {name:"1°A",pct:72,st:"g",what:"Aprobación estable por encima del promedio institucional.",why:"Sin anomalías. Carga docente completa. Asistencia normal.",action:"Sin acción urgente. Seguimiento de rutina.",mem:"Sin intervenciones activas."},
+  {name:"1°B",pct:69,st:"g",what:"Rendimiento dentro del rango esperado.",why:"Grupo estable. Docentes al día con la carga.",action:"Sin acción urgente.",mem:"Sin intervenciones activas."},
+  {name:"2°A",pct:54,st:"a",what:"Aprobación en zona de seguimiento. Biología sin carga completa.",why:"Análisis parcial — 1 materia sin datos. Asistencia: 83%.",action:"Completar carga de Biología esta semana. Reanálisis posterior.",mem:"Sin acciones registradas."},
+  {name:"2°B",pct:58,st:"a",what:"Rendimiento en seguimiento. Matemática con bajo rendimiento (patrón docente).",why:"Mismo docente que afecta 2°A, 3°B y 5°B. Patrón de dos años.",action:"Incluir en reunión de acompañamiento al docente de Matemática.",mem:"Sin acciones propias registradas."},
+  {name:"3°A",pct:71,st:"g",what:"Curso estable. Sin alertas activas.",why:"Asistencia y aprobación dentro del rango esperado.",action:"Sin acción urgente.",mem:"Sin intervenciones activas."},
+  {name:"3°B",pct:34,st:"r",what:"Caída sostenida: 58%→34% en cuatro trimestres. Sin acciones formales.",why:"Clima grupal deteriorado + docente sin soporte + 3 materias sin carga.",action:"Intervención urgente esta semana: dirección + preceptoría + docentes + familias.",mem:"Solo 2 notas de preceptoría. Sin intervenciones formales en 4 trimestres."},
+  {name:"4°A",pct:56,st:"a",what:"Aprobación en seguimiento. Matemática crítica (mismo patrón).",why:"Docente de Matemática sin soporte. Asistencia: 80%.",action:"Incluir en reunión de acompañamiento al docente de Matemática.",mem:"Sin acciones registradas."},
+  {name:"4°B",pct:67,st:"g",what:"Mayor mejora de la institución: 45%→67% en dos trimestres.",why:"4 acciones coordinadas en enero-febrero. Patrón de mejora sostenida.",action:"Sostener acompañamiento. Documentar como práctica replicable.",mem:"4 acciones registradas: refuerzo, familias, acompañamiento docente, asistencia."},
+  {name:"5°A",pct:74,st:"g",what:"Buen rendimiento. Historia sin carga completa.",why:"Análisis parcial en Historia. El resto del curso está bien.",action:"Completar carga de Historia esta semana.",mem:"Sin intervenciones activas."},
+  {name:"5°B",pct:61,st:"a",what:"Aprobación en seguimiento. Matemática con el mismo patrón.",why:"Docente de Matemática afecta este curso también.",action:"Incluir en plan de acompañamiento al docente de Matemática.",mem:"Sin acciones propias registradas."},
+  {name:"6°A",pct:79,st:"g",what:"Buen rendimiento en contexto de egreso.",why:"Grupo maduro. Proyección positiva al cierre.",action:"Sin acción urgente.",mem:"Sin intervenciones activas."},
+  {name:"6°B",pct:82,st:"g",what:"Mejor aprobación de la institución este período.",why:"Sin anomalías. Grupo estable y carga completa.",action:"Sin acción urgente.",mem:"Sin intervenciones activas."}
+];
+
+const stC = {
+  r: {bg:"#FCEBEB", tx:"#791F1F", lbl:"Alerta crítica"},
+  a: {bg:"#FAEEDA", tx:"#633806", lbl:"En seguimiento"},
+  g: {bg:"#EAF3DE", tx:"#27500A", lbl:"Aceptable"}
+};
+
+function go(i) {
+  document.querySelectorAll('.screen').forEach((s,idx) => s.classList.toggle('active', idx === i));
+  document.querySelectorAll('.nav button').forEach((b,idx) => b.classList.toggle('active', idx === i));
+  document.getElementById('alertsPanel').classList.remove('open');
+  document.getElementById('alertBtnTxt').textContent = '4 alertas activas — ver ahora';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function toggleAlerts() {
+  const p = document.getElementById('alertsPanel');
+  p.classList.toggle('open');
+  document.getElementById('alertBtnTxt').textContent = p.classList.contains('open')
+    ? '4 alertas activas — cerrar'
+    : '4 alertas activas — ver ahora';
+}
+
+function toggleP(el) {
+  const was = el.classList.contains('open');
+  document.querySelectorAll('.pitem').forEach(p => p.classList.remove('open'));
+  if (!was) el.classList.add('open');
+}
+
+function selSrc(el) {
+  document.querySelectorAll('.src-btn').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function openC(i) {
+  document.querySelectorAll('.mc').forEach((m,idx) => m.classList.toggle('sel', idx === i));
+  const c = courses[i], sc = stC[c.st];
+  document.getElementById('mapTitle').textContent = c.name + ' — detalle';
+  document.getElementById('mapEmpty').style.display = 'none';
+  const el = document.getElementById('mapDetail');
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <span style="font-size:22px;font-weight:500;color:var(--text)">${c.pct}%</span>
+      <span style="font-size:12px;padding:2px 9px;border-radius:10px;background:${sc.bg};color:${sc.tx}">${sc.lbl}</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:7px;font-size:13px">
+      <div style="padding:7px 10px;background:var(--bg2);border-radius:8px">
+        <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px;font-weight:500">Qué está pasando</div>
+        <div style="color:var(--text);line-height:1.4">${c.what}</div>
+      </div>
+      <div style="padding:7px 10px;background:var(--bg2);border-radius:8px">
+        <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px;font-weight:500">Por qué</div>
+        <div style="color:var(--text);line-height:1.4">${c.why}</div>
+      </div>
+      <div style="padding:7px 10px;background:var(--bg2);border-radius:8px">
+        <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px;font-weight:500">Qué hacer</div>
+        <div style="color:var(--text);line-height:1.4">${c.action}</div>
+      </div>
+      <div style="padding:6px 10px;border-left:2px solid #1D9E75;background:var(--bg2);font-size:12px;color:var(--text2)">
+        <strong style="color:#0F6E56">Memoria: </strong>${c.mem}
+      </div>
+    </div>`;
+}
+
+function showStory(i, btn) {
+  document.querySelectorAll('.nstory').forEach((s,idx) => s.classList.toggle('on', idx === i));
+  document.querySelectorAll('.ntab button').forEach((b,idx) => b.classList.toggle('on', idx === i));
+}
+
+function updateSchool(val) {
+  document.getElementById('schoolDisplay').textContent = val || 'Instituto Secundario San Martín';
+}
+</script>
+</body>
+</html>
